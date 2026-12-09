@@ -1,0 +1,14 @@
+# Prevent tracking skills that are managed by the skills-lock.json and should not be manually modified.
+# Only track skills that were custom built.
+
+*
+
+!.gitignore
+!git-committer/
+!git-committer/**
+!git-pr-creator/
+!git-pr-creator/**
+!adr-formatting/
+!adr-formatting/**
+!github-actions-cloudflare-pages/
+!github-actions-cloudflare-pages/**
