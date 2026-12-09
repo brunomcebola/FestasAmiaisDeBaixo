@@ -11,10 +11,10 @@ Use this project-specific workflow for GitHub Actions sanity checks and Cloudfla
 
 - Follow the repository guidance in [AGENTS.md](../../../AGENTS.md).
 - Follow accepted architecture decisions:
-  - [ADR 0001: Next.js and TypeScript](../../../docs/decisions/0001-nextjs-and-typescript.md)
-  - [ADR 0002: Cloudflare Pages hosting and deployment](../../../docs/decisions/0002-cloudflare-pages-hosting.md)
-  - [ADR 0004: Instagram feed integration](../../../docs/decisions/0004-live-instagram-feed.md)
-- Keep the site statically generated and deployed to Cloudflare Pages. ADR 0004 adds one narrowly scoped Pages Function; it does not authorize moving the site to Workers or request-time Next.js rendering.
+  - [ADR 20000: Next.js and TypeScript](../../../docs/decisions/20000-nextjs-and-typescript.md)
+  - [ADR 20001: Cloudflare Pages hosting and deployment](../../../docs/decisions/20001-cloudflare-pages-hosting.md)
+  - [ADR 30100: Instagram feed integration](../../../docs/decisions/30100-live-instagram-feed.md)
+- Keep the site statically generated and deployed to Cloudflare Pages. ADR 30100 adds one narrowly scoped Pages Function; it does not authorize moving the site to Workers or request-time Next.js rendering.
 - The accepted Pages decision takes precedence over general Cloudflare guidance recommending Workers for new projects. Use the existing Cloudflare skill for product guidance, then verify the Pages-specific deployment path against current official documentation.
 - Do not assume a build command, package manager, Node version, Pages project name, production branch, output directory, or secret exists. Discover it from repository files or ask the user.
 
@@ -52,7 +52,7 @@ Use the package manager and scripts established by the repository. Do not add de
 ### 4. Deploy the approved Pages site
 
 - Follow Cloudflare's current Pages CI guide for the selected deployment method. Verify the build output path and Pages project name from actual project or deployment configuration.
-- Ensure deployment includes the static export and the Pages Function according to current Pages documentation. Do not put the Instagram access token in GitHub Actions or the public build; it remains a Cloudflare Function secret as required by ADR 0004.
+- Ensure deployment includes the static export and the Pages Function according to current Pages documentation. Do not put the Instagram access token in GitHub Actions or the public build; it remains a Cloudflare Function secret as required by ADR 30100.
 - Do not add a Worker runtime, migrate to Workers, or change the Pages architecture as part of CI setup. A confirmed architecture change requires a new accepted ADR.
 - Do not trigger a production deployment while validating changes unless the user explicitly requests it.
 
