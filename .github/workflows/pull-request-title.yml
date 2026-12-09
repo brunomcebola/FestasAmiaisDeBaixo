@@ -1,0 +1,31 @@
+name: Pull request title
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  title:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: .releaserc.mjs
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Check the title against the commit format
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          node --input-type=module -e '
+            import { headerPattern } from "./.releaserc.mjs";
+            if (!new RegExp(headerPattern).test(process.env.TITLE)) {
+              console.error(`::error::The title must look like "[type] Subject" and match ${headerPattern}`);
+              process.exit(1);
+            }
+          '
