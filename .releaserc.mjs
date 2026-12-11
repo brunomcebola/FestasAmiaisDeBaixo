@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { appendFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 
@@ -194,7 +195,12 @@ export default {
                         ...context.nextRelease,
                         notes: formatReleaseNotes(context.nextRelease.notes)
                     }
-                })
+                }),
+            "success": async (_pluginConfig, { env, nextRelease }) => {
+                if (env.GITHUB_OUTPUT) {
+                    appendFileSync(env.GITHUB_OUTPUT, `tag=${nextRelease.gitTag}\n`);
+                }
+            }
         }
     ]
 };
