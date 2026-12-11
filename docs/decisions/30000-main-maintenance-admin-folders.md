@@ -2,7 +2,7 @@
 
 - **Scope:** Repository
 - **Builds on:** [20000](20000-nextjs-and-typescript.md), [20001](20001-cloudflare-pages-hosting.md)
-- **Superseded by:** partially, by [30001](30001-independent-site-projects-with-pnpm.md) (shared Node tooling and the repository-wide release)
+- **Superseded by:** [30201](30201-code-controlled-maintenance.md)
 
 ## Context
 
@@ -59,8 +59,9 @@ Do not use long-lived per-site branches or separate repositories. Which site is 
 
 ## Revision History
 
-| Version | Updated on | Updated by                    | Change                                                                               | Status   |
-| ------- | ---------- | ----------------------------- | ------------------------------------------------------------------------------------ | -------- |
-| 1       | 2026-12-06 | Bruno Cebola                  | Initial decision                                                                     | Accepted |
-| 2       | 2026-12-08 | Bruno Cebola                  | Shared Node tooling and repository-wide release partially superseded by ADR 30001    | Accepted |
-| 3       | 2026-12-09 | Bruno Cebola (GitHub Copilot) | Renumbered from ADR 0006; moved status and date into the header and revision history | Accepted |
+| Version | Updated on | Updated by                    | Change                                                                                                          | Status     |
+| ------- | ---------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------- | ---------- |
+| 1       | 2026-12-06 | Bruno Cebola                  | Initial decision                                                                                                | Accepted   |
+| 2       | 2026-12-08 | Bruno Cebola                  | Shared Node tooling and repository-wide release partially superseded by ADR 30001                               | Accepted   |
+| 3       | 2026-12-09 | Bruno Cebola (GitHub Copilot) | Renumbered from ADR 0006; moved status and date into the header and revision history                            | Accepted   |
+| 4       | 2026-12-10 | Bruno Cebola (with Copilot)   | Superseded by ADR 30201: one site project remains in `src/main/`; the maintenance and admin folders are removed | Superseded |

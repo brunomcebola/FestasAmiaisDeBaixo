@@ -1,12 +1,12 @@
 # ADR 20101: Portuguese-only Public Pages
 
 - **Scope:** Shared
-- **Builds on:** [20000](20000-nextjs-and-typescript.md), [20001](20001-cloudflare-pages-hosting.md), [20100](20100-search-discovery-and-localized-urls.md)
+- **Builds on:** [20000](20000-nextjs-and-typescript.md), [20002](20002-cloudflare-workers-static-assets-hosting.md), [20100](20100-search-discovery-and-localized-urls.md)
 - **Superseded by:** none
 
 ## Context
 
-The main site contains the Home and History pages, and a separate maintenance site is maintained for local preview. The previous localization decision in [ADR 20100](20100-search-discovery-and-localized-urls.md) called for Portuguese, English, and French routes. The requested public experience is now Portuguese only.
+The public site contains the Home and History pages and a maintenance page that can replace them while the site is unavailable. The previous localization decision in [ADR 20100](20100-search-discovery-and-localized-urls.md) called for Portuguese, English, and French routes. The requested public experience is now Portuguese only.
 
 The existing framework, static export, canonical production host, and search metadata choices remain unchanged.
 
@@ -14,12 +14,12 @@ The existing framework, static export, canonical production host, and search met
 
 - Keep all visitor-facing pages consistent in Portuguese from Portugal (`pt-PT`).
 - Avoid exposing untranslated or unmaintained English and French routes.
-- Keep the main site's Home and History pages and the maintenance site independently buildable.
+- Keep the Home, History, and maintenance pages in one statically built site.
 - Retain canonical URLs, static crawler files, and search metadata for the pages that remain public.
 
 ## Decision
 
-Publish only the Portuguese Home page at `/` and History page at `/historia/`. Keep the separate maintenance site Portuguese only. Remove English and French pages, language selectors, translations, and language alternates from both applications. Do not generate English or French entries in either sitemap.
+Publish only the Portuguese Home page at `/` and History page at `/historia/`. Keep the maintenance page Portuguese only. Remove English and French pages, language selectors, translations, and language alternates. Do not generate English or French entries in the sitemap.
 
 Keep the canonical host, canonical paths, Open Graph metadata, `robots.txt`, and sitemap conventions from ADR 20100. Revisit additional languages when approved translations are requested.
 
@@ -41,12 +41,13 @@ This decision supersedes ADR 20100's selection of `/en/`, `/fr/`, `/en/history/`
 ## Related Decisions
 
 - [ADR 20000](20000-nextjs-and-typescript.md) records the framework and static-generation choice.
-- [ADR 20001](20001-cloudflare-pages-hosting.md) records hosting and deployment.
+- [ADR 20002](20002-cloudflare-workers-static-assets-hosting.md) records hosting and deployment.
 - [ADR 20100](20100-search-discovery-and-localized-urls.md) records the remaining search metadata and canonical-host decisions.
 
 ## Revision History
 
-| Version | Updated on | Updated by                    | Change                                                                               | Status   |
-| ------- | ---------- | ----------------------------- | ------------------------------------------------------------------------------------ | -------- |
-| 1       | 2026-12-06 | Bruno Cebola                  | Initial decision                                                                     | Accepted |
-| 2       | 2026-12-09 | Bruno Cebola (GitHub Copilot) | Renumbered from ADR 0005; moved status and date into the header and revision history | Accepted |
+| Version | Updated on | Updated by                    | Change                                                                                                     | Status   |
+| ------- | ---------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------- | -------- |
+| 1       | 2026-12-06 | Bruno Cebola                  | Initial decision                                                                                           | Accepted |
+| 2       | 2026-12-09 | Bruno Cebola (GitHub Copilot) | Renumbered from ADR 0005; moved status and date into the header and revision history                       | Accepted |
+| 3       | 2026-12-10 | Bruno Cebola (with Copilot)   | Made the maintenance page part of the single Portuguese-only site; pointed hosting references to ADR 20002 | Accepted |

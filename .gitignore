@@ -6,4 +6,7 @@
 
 node_modules/
 .next/
+*.tsbuildinfo
 out/
+.cloudflare/
+.dev.vars

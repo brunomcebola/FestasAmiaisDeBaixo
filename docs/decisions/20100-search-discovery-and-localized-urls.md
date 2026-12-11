@@ -1,7 +1,7 @@
 # ADR 20100: Search Discovery and Localized URLs
 
 - **Scope:** Shared
-- **Builds on:** [10100](10100-verified-public-information-and-media.md), [20000](20000-nextjs-and-typescript.md), [20001](20001-cloudflare-pages-hosting.md)
+- **Builds on:** [10100](10100-verified-public-information-and-media.md), [20000](20000-nextjs-and-typescript.md), [20002](20002-cloudflare-workers-static-assets-hosting.md)
 - **Superseded by:** partially, by [20101](20101-portuguese-only-public-pages.md) (language routes and language alternates)
 
 ## Context
@@ -14,7 +14,7 @@ The site is planned as a static, content-led website with Portuguese from Portug
 
 - Give every published language version a stable URL that can be opened and indexed directly.
 - Make the primary `pt-PT` version straightforward to find while keeping English and French versions discoverable.
-- Keep search metadata compatible with static generation and the Cloudflare Pages deployment in [ADR 20001](20001-cloudflare-pages-hosting.md).
+- Keep search metadata compatible with static generation and the static hosting in [ADR 20002](20002-cloudflare-workers-static-assets-hosting.md).
 - Keep canonical URLs, language alternates, and sitemap entries consistent and limited to published, indexable pages.
 - Never publish unconfirmed event facts in page content or structured data.
 - Avoid adding a separate runtime service or SEO dependency when the accepted framework provides the required metadata and crawler-file conventions.
@@ -81,7 +81,7 @@ This decision does not guarantee indexing, rich-result eligibility, or a first-p
 ## Related Decisions
 
 - [ADR 20000](20000-nextjs-and-typescript.md) records the framework, language, and static-generation choice.
-- [ADR 20001](20001-cloudflare-pages-hosting.md) records hosting and deployment.
+- [ADR 20002](20002-cloudflare-workers-static-assets-hosting.md) records hosting and deployment.
 
 ## References
 
@@ -101,3 +101,4 @@ This decision does not guarantee indexing, rich-result eligibility, or a first-p
 | 3       | 2026-12-06 | Bruno Cebola                  | Language routes and language alternates partially superseded by ADR 20101            | Accepted |
 | 4       | 2026-12-09 | Bruno Cebola (GitHub Copilot) | Renumbered from ADR 0003; moved status and date into the header and revision history | Accepted |
 | 5       | 2026-12-09 | Bruno Cebola (with Copilot)   | Linked search-content constraints to ADR 10100                                       | Accepted |
+| 6       | 2026-12-10 | Bruno Cebola (with Copilot)   | Pointed hosting references to ADR 20002                                              | Accepted |

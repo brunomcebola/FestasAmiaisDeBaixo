@@ -1,16 +1,16 @@
 # ADR 30100: Instagram Feed Integration
 
 - **Scope:** Repository
-- **Builds on:** [20000](20000-nextjs-and-typescript.md), [20001](20001-cloudflare-pages-hosting.md)
+- **Builds on:** [20000](20000-nextjs-and-typescript.md), [20002](20002-cloudflare-workers-static-assets-hosting.md)
 - **Superseded by:** none
 
 ## Context
 
-The site is a statically generated Next.js website deployed to Cloudflare Pages. The organizer has confirmed a requirement to show the five newest posts from the event's Instagram account and link visitors to the original posts and profile.
+The site is a statically generated Next.js website served as Cloudflare Workers Static Assets. The organizer has confirmed a requirement to show the five newest posts from the event's Instagram account and link visitors to the original posts and profile.
 
 The feed should be refreshed when a visitor loads or reloads the page. A cached response may be up to five minutes old. Already-open pages do not need to poll. The only approved hosting expense is the custom domain, so the feed must use free-tier services and remain usable when its API is unavailable.
 
-The static-site and hosting decisions in [ADR 20000](20000-nextjs-and-typescript.md) and [ADR 20001](20001-cloudflare-pages-hosting.md) remain in effect. This is a narrow, confirmed exception for one dynamic feed endpoint, not a move to request-time Next.js rendering.
+The static-site and hosting decisions in [ADR 20000](20000-nextjs-and-typescript.md) and [ADR 20002](20002-cloudflare-workers-static-assets-hosting.md) remain in effect. This is a narrow, confirmed exception for one dynamic feed endpoint, not a move to request-time Next.js rendering.
 
 ## Decision Drivers
 
@@ -22,10 +22,10 @@ The static-site and hosting decisions in [ADR 20000](20000-nextjs-and-typescript
 
 ## Considered Options
 
-### Option 1: Cloudflare Pages Function with the Instagram API
+### Option 1: Cloudflare server-side endpoint with the Instagram API
 
-- **Pros**: Keeps the endpoint with the Pages site, protects credentials server-side, and can cache feed responses at the edge.
-- **Cons**: Function requests count toward the Workers Free daily allowance; Meta account authorization and token maintenance are required; edge cache entries are local to data centers and may refresh independently.
+- **Pros**: Keeps the endpoint with the site, protects credentials server-side, and can cache feed responses at the edge.
+- **Cons**: Endpoint requests count toward the Workers Free daily allowance; Meta account authorization and token maintenance are required; edge cache entries are local to data centers and may refresh independently.
 
 ### Option 2: Build-time or manually maintained feed
 
@@ -44,23 +44,26 @@ The static-site and hosting decisions in [ADR 20000](20000-nextjs-and-typescript
 
 ## Decision
 
-Keep the Next.js pages statically generated and deployed on Cloudflare Pages. Add a narrowly scoped Pages Function to retrieve media from the event's authorized Instagram professional account using Instagram API with Instagram Login.
+Keep the Next.js pages statically generated and served as Workers Static Assets. Serve the feed from one narrowly scoped Worker route, `GET /api/instagram`, in `worker/index.ts`, which retrieves media from the event's authorized Instagram professional account using Instagram API with Instagram Login. Only requests matching `/api/*` run Worker code; every other request goes to the static assets. The endpoint was first a Pages Function and moved to the Worker with ADR 20002 without changing its behavior.
 
-The Function will:
+The endpoint will:
 
 - Return only the five newest posts needed for the feed.
 - Keep the access token in a Cloudflare secret, never in the repository or public client bundle.
+- Return HTTP 503 with `{"error":"feed_not_configured"}` when its secrets are missing.
 - Cache the feed response for no more than five minutes. Cache entries are per data center, so different locations may make separate upstream refreshes.
 - Be requested by the page on load or reload, not polled continuously by already-open pages.
 - Leave a localized link to the official Instagram profile available if the API request fails. The website must not substitute invented posts or captions.
+
+Set `INSTAGRAM_USER_ID` and `INSTAGRAM_ACCESS_TOKEN` as Worker secrets with `cf workers secrets update`, entering each value at the prompt or through standard input, never on the command line. Secrets persist across deploys. They are deliberately not declared in the Worker configuration, because declared secrets become mandatory at deploy and the feed is optional. As a result, a local preview of the built Worker cannot load them, and `/api/instagram` answers HTTP 503 with `feed_not_configured` there. The page enables the feed section at build time with `NEXT_PUBLIC_INSTAGRAM_FEED_ENABLED` and `NEXT_PUBLIC_INSTAGRAM_PROFILE_URL`.
 
 This decision does not add a database, R2 bucket, Stream, paid image service, or full Next.js runtime.
 
 ## Free-Tier Constraints
 
-- Cloudflare Pages static asset requests are free and unlimited. Pages Functions requests use the Workers Free allowance, currently **100,000 requests per day shared across the account**, with the daily limit resetting at midnight UTC. Check current limits before launch.
-- Every visitor request to the feed Function counts against that allowance, including responses served from cache. The Instagram API subrequest is not an additional billed Worker request.
-- At the planning estimate of 5,000 daily active users, one feed request per visitor would be about 5,000 Function requests per day before reloads and other account usage. This is an estimate, not a guarantee.
+- Static asset requests are free and unlimited. Requests that run Worker code, here only `/api/*`, use the Workers Free allowance, currently **100,000 requests per day shared across the account**, with the daily limit resetting at midnight UTC. When it is exceeded, those requests receive HTTP 429; the pages are unaffected. Check current limits before launch.
+- Every visitor request to the feed endpoint counts against that allowance, including responses served from cache. The Instagram API subrequest is not an additional billed Worker request.
+- At the planning estimate of 5,000 daily active users, one feed request per visitor would be about 5,000 Worker requests per day before reloads and other account usage. This is an estimate, not a guarantee.
 - Keep the account on the Free plan. If its request allowance is exhausted, the feed may be unavailable until the quota resets; static pages should remain available. Do not automatically switch to a paid plan to restore the feed.
 - Cloudflare's Cache API is local to the data center where an entry is created. A five-minute cache reduces repeated Instagram calls in that location but does not guarantee one Instagram request globally every five minutes.
 
@@ -90,13 +93,13 @@ This decision does not add a database, R2 bucket, Stream, paid image service, or
 ## Related Decisions
 
 - [ADR 20000](20000-nextjs-and-typescript.md) records the framework and static-generation choice.
-- [ADR 20001](20001-cloudflare-pages-hosting.md) records Pages hosting and deployment. This ADR uses its confirmed-requirement exception without changing the static hosting decision.
+- [ADR 20002](20002-cloudflare-workers-static-assets-hosting.md) records Workers Static Assets hosting and limits Worker code to explicitly listed routes; this endpoint is the only one.
 - [ADR 20100](20100-search-discovery-and-localized-urls.md) records localized URLs and search metadata.
 
 ## References
 
-- [Cloudflare Pages Functions](https://developers.cloudflare.com/pages/functions/)
-- [Cloudflare Pages Functions pricing](https://developers.cloudflare.com/pages/functions/pricing/)
+- [Cloudflare Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/)
+- [Running Worker code before static assets](https://developers.cloudflare.com/workers/static-assets/routing/worker-script/)
 - [Cloudflare Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/)
 - [Cloudflare Workers Cache API](https://developers.cloudflare.com/workers/runtime-apis/cache/)
 - [Instagram API with Instagram Login](https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-instagram-login/)
@@ -104,7 +107,9 @@ This decision does not add a database, R2 bucket, Stream, paid image service, or
 
 ## Revision History
 
-| Version | Updated on | Updated by                    | Change                                                                               | Status   |
-| ------- | ---------- | ----------------------------- | ------------------------------------------------------------------------------------ | -------- |
-| 1       | 2026-10-30 | Bruno Cebola                  | Initial decision                                                                     | Accepted |
-| 2       | 2026-12-09 | Bruno Cebola (GitHub Copilot) | Renumbered from ADR 0004; moved status and date into the header and revision history | Accepted |
+| Version | Updated on | Updated by                    | Change                                                                                                                                  | Status   |
+| ------- | ---------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| 1       | 2026-10-30 | Bruno Cebola                  | Initial decision                                                                                                                        | Accepted |
+| 2       | 2026-12-09 | Bruno Cebola (GitHub Copilot) | Renumbered from ADR 0004; moved status and date into the header and revision history                                                    | Accepted |
+| 3       | 2026-12-10 | Bruno Cebola (with Copilot)   | Serve the feed from a Worker route instead of a Pages Function; set secrets with `cf`; note the local preview limit; behavior unchanged | Accepted |
+| 4       | 2026-12-10 | Bruno Cebola (with Copilot)   | Update the Worker entry path after moving the site project to the repository root                                                       | Accepted |

@@ -2,7 +2,7 @@
 
 - **Scope:** Shared
 - **Builds on:** [20000](20000-nextjs-and-typescript.md)
-- **Superseded by:** none
+- **Superseded by:** [20002](20002-cloudflare-workers-static-assets-hosting.md)
 
 ## Context
 
@@ -39,7 +39,8 @@ Deploy the statically exported Next.js output to Cloudflare Pages. Do not introd
 
 ## Revision History
 
-| Version | Updated on | Updated by                    | Change                                                                               | Status   |
-| ------- | ---------- | ----------------------------- | ------------------------------------------------------------------------------------ | -------- |
-| 1       | 2026-09-29 | Bruno Cebola                  | Initial decision                                                                     | Accepted |
-| 2       | 2026-12-09 | Bruno Cebola (GitHub Copilot) | Renumbered from ADR 0002; moved status and date into the header and revision history | Accepted |
+| Version | Updated on | Updated by                    | Change                                                                               | Status     |
+| ------- | ---------- | ----------------------------- | ------------------------------------------------------------------------------------ | ---------- |
+| 1       | 2026-09-29 | Bruno Cebola                  | Initial decision                                                                     | Accepted   |
+| 2       | 2026-12-09 | Bruno Cebola (GitHub Copilot) | Renumbered from ADR 0002; moved status and date into the header and revision history | Accepted   |
+| 3       | 2026-12-10 | Bruno Cebola (with Copilot)   | Superseded by ADR 20002 (Cloudflare Workers Static Assets)                           | Superseded |

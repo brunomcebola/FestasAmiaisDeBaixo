@@ -1,6 +1,6 @@
 # Festas de Amiais de Baixo
 
-The shared language for the Festas de Amiais de Baixo, an annual celebration in Amiais de Baixo, Portugal, and for the websites that present it to visitors.
+The shared language for the Festas de Amiais de Baixo, an annual celebration in Amiais de Baixo, Portugal, and for the website that presents it to visitors.
 
 ## Language
 
@@ -15,7 +15,7 @@ One year's occurrence of the Festas, with its own dates, programme, and artists.
 _Avoid_: Year, season
 
 **Current edition**:
-The upcoming or ongoing edition that the websites promote.
+The upcoming or ongoing edition that the website promotes.
 _Avoid_: Next edition, this year's festas
 
 **Previous edition**:
@@ -71,7 +71,7 @@ Describes content or an asset, such as text, a photograph, a caption, or a trans
 _Avoid_: Confirmed (for content or assets)
 
 **Source material**:
-Drafts, posters, photographs, and earlier designs that inform the websites but do not confirm event facts.
+Drafts, posters, photographs, and earlier designs that inform the website but do not confirm event facts.
 _Avoid_: Evidence, proof
 
 **Preview-only**:
@@ -92,15 +92,19 @@ _Avoid_: Flyer, banner
 The collected posters of previous editions, kept as history and visual reference.
 _Avoid_: Poster gallery
 
-### Websites and channels
+### Website and channels
 
 **Main site**:
-The full public website of the Festas, made up of the Home and History pages.
+The public website of the Festas, made up of the Home, History, and maintenance pages.
 _Avoid_: Live site, full website
 
-**Maintenance site**:
-The single-page website published instead of the main site while it is unavailable, announcing the current edition.
-_Avoid_: Coming-soon site, temporary page, holding page
+**Maintenance page**:
+The page at `/manutencao/` that announces the current edition and replaces the main site's other pages while maintenance mode is enabled.
+_Avoid_: Maintenance site, coming-soon page, temporary page, holding page
+
+**Maintenance mode**:
+The state in which the maintenance page replaces the main site's other pages; it is switched on or off by publishing a new version.
+_Avoid_: Downtime, offline mode
 
 **Official account**:
 A social media account run for the Festas and recognized by the organizer.

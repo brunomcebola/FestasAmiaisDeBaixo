@@ -6,18 +6,23 @@ These records describe the project's intent, behavior, architecture, technology 
 
 ## Global Decision Index
 
-| ADR                                                     | Title                                   | Scope      | Status   | Builds on           |
-| ------------------------------------------------------- | --------------------------------------- | ---------- | -------- | ------------------- |
-| [10000](10000-project-purpose.md)                       | Project Purpose                         | Shared     | Accepted | —                   |
-| [10100](10100-verified-public-information-and-media.md) | Verified Public Information and Media   | Shared     | Accepted | 10000               |
-| [20000](20000-nextjs-and-typescript.md)                 | Next.js and TypeScript                  | Shared     | Accepted | 10000               |
-| [20001](20001-cloudflare-pages-hosting.md)              | Cloudflare Pages Hosting and Deployment | Shared     | Accepted | 20000               |
-| [20100](20100-search-discovery-and-localized-urls.md)   | Search Discovery and Localized URLs     | Shared     | Accepted | 10100, 20000, 20001 |
-| [20101](20101-portuguese-only-public-pages.md)          | Portuguese-only Public Pages            | Shared     | Accepted | 20000, 20001, 20100 |
-| [30000](30000-main-maintenance-admin-folders.md)        | Main, Maintenance, and Admin Folders    | Repository | Accepted | 20000, 20001        |
-| [30001](30001-independent-site-projects-with-pnpm.md)   | Independent Site Projects with pnpm     | Repository | Accepted | 20001, 30000        |
-| [30002](30002-per-site-releases-on-github.md)           | Per-site Releases on GitHub             | Repository | Proposed | 30000, 30001        |
-| [30100](30100-live-instagram-feed.md)                   | Instagram Feed Integration              | Repository | Accepted | 20000, 20001        |
+| ADR                                                        | Title                                    | Scope      | Status     | Builds on                  |
+| ---------------------------------------------------------- | ---------------------------------------- | ---------- | ---------- | -------------------------- |
+| [10000](10000-project-purpose.md)                          | Project Purpose                          | Shared     | Accepted   | —                          |
+| [10100](10100-verified-public-information-and-media.md)    | Verified Public Information and Media    | Shared     | Accepted   | 10000                      |
+| [20000](20000-nextjs-and-typescript.md)                    | Next.js and TypeScript                   | Shared     | Accepted   | 10000                      |
+| [20001](20001-cloudflare-pages-hosting.md)                 | Cloudflare Pages Hosting and Deployment  | Shared     | Superseded | 20000                      |
+| [20002](20002-cloudflare-workers-static-assets-hosting.md) | Cloudflare Workers Static Assets Hosting | Shared     | Accepted   | 20000                      |
+| [20100](20100-search-discovery-and-localized-urls.md)      | Search Discovery and Localized URLs      | Shared     | Accepted   | 10100, 20000, 20002        |
+| [20101](20101-portuguese-only-public-pages.md)             | Portuguese-only Public Pages             | Shared     | Accepted   | 20000, 20002, 20100        |
+| [30000](30000-main-maintenance-admin-folders.md)           | Main, Maintenance, and Admin Folders     | Repository | Superseded | 20000, 20001               |
+| [30001](30001-independent-site-projects-with-pnpm.md)      | Independent Site Projects with pnpm      | Repository | Accepted   | 20002, 30201               |
+| [30002](30002-per-site-releases-on-github.md)              | Per-site Releases on GitHub              | Repository | Proposed   | 30001, 30201               |
+| [30003](30003-cloudflare-pages-publishing.md)              | Cloudflare Pages Publishing              | Repository | Superseded | 20001, 30001               |
+| [30004](30004-cloudflare-workers-publishing.md)            | Cloudflare Workers Publishing            | Repository | Proposed   | 20002, 30001, 30002        |
+| [30100](30100-live-instagram-feed.md)                      | Instagram Feed Integration               | Repository | Accepted   | 20000, 20002               |
+| [30200](30200-admin-controlled-maintenance.md)             | Admin-controlled Maintenance             | Repository | Superseded | 20001, 30001               |
+| [30201](30201-code-controlled-maintenance.md)              | Code-controlled Maintenance              | Repository | Accepted   | 10100, 20002, 20100, 20101 |
 
 ---
 

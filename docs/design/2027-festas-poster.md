@@ -1,12 +1,12 @@
 # 2027 Festas poster record
 
-[2027_festas.png](2027_festas.png) is the poster of the current edition. It carries the Comissão de Festas 2027 logo, the same logo as the repository's [logo.jpg](../../src/main/public/logo.jpg). This record transcribes what the poster shows and measures its colours and type, so that content and design work can start from it. Terms follow the [glossary](../../GLOSSARY.md).
+[2027_festas.png](2027_festas.png) is the poster of the current edition. It carries the Comissão de Festas 2027 logo, the same logo as the repository's [logo.jpg](../../public/logo.jpg). This record transcribes what the poster shows and measures its colours and type, so that content and design work can start from it. Terms follow the [glossary](../../GLOSSARY.md).
 
 ## Status
 
 - The poster is Source material. Nothing in this record is Confirmed until the organizer verifies it, so each fact is `A confirmar` when it reaches a page. The organizer has Confirmed the dates (29 January to 2 February 2027) and the dedication wording "Festa em Honra do Mártir São Sebastião" (singular, matching the poster).
-- The poster, and the portraits, logos, and saint image on it, are Preview-only: their permissions, provenance, and credits are not confirmed. The exception is the Comissão de Festas 2027 logo, whose repository copy [logo.jpg](../../src/main/public/logo.jpg) is Approved for publication.
-- The organizer has approved the poster's look, described under [Visual identity](#visual-identity), as the identity of both websites. That approval covers the palette and look, not the poster image or the font matches.
+- The poster, and the portraits, logos, and saint image on it, are Approved for publication (organizer approval, 2026-12-10), as is the repository copy of the Comissão de Festas 2027 logo, [logo.jpg](../../public/logo.jpg). Approval to publish them does not confirm what they show: the dates, artists, and other facts printed on the poster remain Source material.
+- The organizer has approved the poster's look, described under [Visual identity](#visual-identity), as the identity of the website. That approval covers the palette and look, not the poster image or the font matches.
 - Programme and sponsor text is copied as printed, except that times are normalised to `22h00` (the poster mixes `h` and `H`). Everything else is an observation, and the font matches are unconfirmed.
 - The image is a 1119 × 1600 px compressed raster. Colours were sampled from flat areas and are not a print specification.
 
@@ -158,7 +158,7 @@ Matches are a shortlist from about 176 static Google Fonts instances, ranked by 
 1. Programme: the calendar dates of after-midnight items, "MANELCRUZ" (portrait caption) against "MANEL CRUZ" (programme line), and the "Record Guiness" wording and its Guinness World Records claim.
 2. Tickets: whether any ticket options exist and, if so, their dates, prices, and purchase method.
 3. Practical information: venue, address, map, contacts, official accounts, and accessibility details. The Feira Multissectorial posters mention a "Recinto das Festas"; this poster names no venue.
-4. Logos and images: which logos are sponsors and which are institutional partners, permission to show each sponsor and partner logo, and credits and permissions for the artists' portraits and the saint image.
+4. Logos and images: which logos are sponsors and which are institutional partners, and credits for the artists' portraits and the saint image.
 5. Identity: the designer's fonts and licences, and the original files of the poster and the logo (the repository's `logo.jpg` is 200 × 200 px).
 
-Resolved: the dates (29 January to 2 February 2027), the dedication wording ("Festa", singular; supersedes the earlier plural wording), permission to publish the Comissão de Festas 2027 logo, and the adoption of this black, coral, and teal look as the identity of both websites.
+Resolved: the dates (29 January to 2 February 2027), the dedication wording ("Festa", singular; supersedes the earlier plural wording), permission to publish the Comissão de Festas 2027 logo, approval to publish the poster and the portraits, logos, and saint image on it (2026-12-10), and the adoption of this black, coral, and teal look as the identity of the website.
