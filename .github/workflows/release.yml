@@ -1,0 +1,76 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "public/**"
+      - "worker/**"
+      - ".env.template"
+      - ".nvmrc"
+      - "cloudflare.config.ts"
+      - "eslint.config.mjs"
+      - "next.config.mjs"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "tsconfig.json"
+      - "vite.config.ts"
+      - "vitest.config.ts"
+      - "vitest.setup.ts"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: release
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      main_tag: ${{ steps.main.outputs.tag }}
+    permissions:
+      contents: write # push the changelog commits and tags, and create the GitHub releases
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+
+      - name: Install the release tools
+        run: |
+          mkdir .automated-release
+          echo '{ "name": "automated-release", "private": true }' > .automated-release/package.json
+          npm install --prefix .automated-release --no-audit --no-fund --ignore-scripts \
+            semantic-release@25.0.9 \
+            conventional-changelog-conventionalcommits@9.3.1 \
+            @semantic-release/changelog@7.0.0 \
+            @semantic-release/git@11.0.1 \
+            @semantic-release/github@12.0.11
+
+      - name: Release the main site
+        id: main
+        run: .automated-release/node_modules/.bin/semantic-release
+        env:
+          RELEASE_SITE: main
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  publish-main:
+    needs: release
+    if: ${{ !cancelled() && needs.release.outputs.main_tag != '' }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/site.yml
+    with:
+      ref: refs/tags/${{ needs.release.outputs.main_tag }}
+      publish: true
+    secrets:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
