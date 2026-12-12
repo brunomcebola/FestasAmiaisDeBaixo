@@ -1,7 +1,7 @@
 # ADR 30001: Independent Site Projects with pnpm
 
 - **Scope:** Repository
-- **Builds on:** [20002](20002-cloudflare-workers-static-assets-hosting.md), [30201](30201-code-controlled-maintenance.md)
+- **Builds on:** [20002](20002-cloudflare-workers-static-assets-hosting.md), [30202](30202-no-maintenance-mode.md)
 - **Superseded by:** none
 
 ## Context
@@ -12,7 +12,7 @@ The sites were expected to have different lifecycles, deployments, and dependenc
 
 The shared manifest declared a release script, release packages, and a pull request title check, but the release configuration, the title check script, and the GitHub workflows that would run them were not in the repository.
 
-[ADR 30201](30201-code-controlled-maintenance.md) later moved the maintenance page into the site and removed the maintenance and admin folders. The site project now lives at the repository root, with application code in `src/`.
+[ADR 30201](30201-code-controlled-maintenance.md) later moved the maintenance page into the site and removed the maintenance and admin folders. The site project now lives at the repository root, with application code in `src/`. [ADR 30202](30202-no-maintenance-mode.md) later removed the maintenance page and superseded ADR 30201, keeping the single root project.
 
 ## Decision Drivers
 
@@ -30,7 +30,7 @@ Keep the single site as an independent pnpm project at the repository root:
 - The site keeps its existing `main-v` version tags and root `CHANGELOG.md`. The release configuration and pull request title checks live with the GitHub workflows that run them, as [ADR 30002](30002-per-site-releases-on-github.md) describes; the site declares no release scripts or release packages.
 - The README, glossary, agent guidance, and documentation are format-checked from the repository root with a pinned Prettier version.
 
-This decision superseded the shared Node tooling in `src/` and the single repository-wide release described in ADR 30000. ADR 30201 records the site's root project and the single `main` branch.
+This decision superseded the shared Node tooling in `src/` and the single repository-wide release described in ADR 30000. ADR 30202 records the site's root project and the single `main` branch.
 
 ## Consequences
 
@@ -61,7 +61,7 @@ This decision superseded the shared Node tooling in `src/` and the single reposi
 
 - [ADR 20002](20002-cloudflare-workers-static-assets-hosting.md) records hosting on Cloudflare Workers Static Assets.
 - [ADR 30000](30000-main-maintenance-admin-folders.md) recorded the shared tooling that this decision replaced.
-- [ADR 30201](30201-code-controlled-maintenance.md) records the single site project at the repository root.
+- [ADR 30202](30202-no-maintenance-mode.md) records the single site project at the repository root.
 - [ADR 30002](30002-per-site-releases-on-github.md) records the per-site releases.
 
 ## Revision History
@@ -72,3 +72,4 @@ This decision superseded the shared Node tooling in `src/` and the single reposi
 | 2       | 2026-12-09 | Bruno Cebola (GitHub Copilot) | Renumbered from ADR 0007; moved status and date into the header and revision history                                                | Accepted |
 | 3       | 2026-12-10 | Bruno Cebola (with Copilot)   | Described the single pnpm project in `src/main/` after ADR 30201; updated rather than superseded because its pnpm rules still apply | Accepted |
 | 4       | 2026-12-10 | Bruno Cebola (with Copilot)   | Move the single site's pnpm project to the repository root, keeping application code in `src/`                                      | Accepted |
+| 5       | 2026-12-11 | Bruno Cebola (with Copilot)   | Point the root project record to ADR 30202 after ADR 30201 was superseded                                                           | Accepted |
