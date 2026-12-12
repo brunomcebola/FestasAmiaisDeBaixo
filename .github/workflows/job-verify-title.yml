@@ -1,0 +1,34 @@
+name: Verify title
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-title:
+    runs-on: ubuntu-latest
+    container: node:26.13.0-alpine
+    steps:
+      - name: Install Git for sparse checkout
+        run: apk add --no-cache git
+
+      - name: Checkout repository with sparse checkout
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: .releaserc.mjs
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Check the title against the commit format
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          node --input-type=module -e '
+            import { headerPattern } from "./.releaserc.mjs";
+            if (!new RegExp(headerPattern).test(process.env.TITLE)) {
+              console.error(`::error::The title must follow the required format and match ${headerPattern}`);
+              process.exit(1);
+            }
+          '

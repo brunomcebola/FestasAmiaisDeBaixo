@@ -1,0 +1,63 @@
+name: Publish release
+
+on:
+  workflow_call:
+    outputs:
+      tag:
+        description: Tag of the new release, or empty when nothing was released
+        value: ${{ jobs.publish-release.outputs.tag }}
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+jobs:
+  publish-release:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    permissions:
+      contents: write # push the changelog commits and tags, and create the GitHub releases
+      issues: write # comment on released issues and report release failures
+      pull-requests: write # comment on released pull requests
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+
+      - name: Install the release tools
+        run: |
+          mkdir .automated-release
+          echo '{ "name": "automated-release", "private": true }' > .automated-release/package.json
+          npm install --prefix .automated-release --no-audit --no-fund --ignore-scripts \
+            semantic-release@25.0.9 \
+            conventional-changelog-conventionalcommits@9.3.1 \
+            @semantic-release/changelog@7.0.0 \
+            @semantic-release/git@11.0.1 \
+            @semantic-release/github@12.0.11
+
+      - name: Record the starting commit
+        id: start
+        run: echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Release the site
+        run: .automated-release/node_modules/.bin/semantic-release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # @semantic-release/git commits and tags every release, so a moved HEAD means a new release.
+      - name: Record the release tag
+        id: tag
+        if: ${{ !cancelled() }}
+        env:
+          START: ${{ steps.start.outputs.commit }}
+        run: |
+          if [ "$(git rev-parse HEAD)" != "$START" ]; then
+            echo "tag=$(git tag --points-at HEAD | head -n 1)" >> "$GITHUB_OUTPUT"
+          fi

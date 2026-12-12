@@ -1,0 +1,27 @@
+name: Verify description
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-description:
+    runs-on: ubuntu-latest
+    container: node:26.13.0-alpine
+    steps:
+      - name: Check the description is a list
+        env:
+          DESCRIPTION: ${{ github.event.pull_request.body }}
+        run: |
+          node --input-type=module -e '
+            const lines = process.env.DESCRIPTION?.split("\n");
+            if (lines?.at(-1) === "") {
+              lines.pop();
+            }
+            if (!lines || lines.some(line => line === "" || !/^(?:- [^\n]*\S[^\n]*(?:\n|$))*(?![\s\S])/.test(line))) {
+              console.error(`::error::The description must contain only non-empty list items starting with "- ".`);
+              process.exit(1);
+            }
+          '

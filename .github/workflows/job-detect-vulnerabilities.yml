@@ -1,0 +1,25 @@
+name: Detect vulnerabilities
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  detect-vulnerabilities:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Detect vulnerabilities
+        run: |
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/repo:ro" \
+            --workdir /repo \
+            ghcr.io/google/osv-scanner:v2.7.0 \
+            scan source -r --allow-no-lockfiles .

@@ -1,0 +1,68 @@
+name: Build site
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        default: ""
+      store:
+        description: Upload the checked deployment as the worker-main artifact
+        type: boolean
+        default: false
+    outputs:
+      commit:
+        value: ${{ jobs.build-site.outputs.commit }}
+
+permissions:
+  contents: read
+
+env:
+  CF_SEND_TELEMETRY: "false"
+
+jobs:
+  build-site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      commit: ${{ steps.source.outputs.commit }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+
+      - name: Record the checked-out commit
+        id: source
+        run: echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: package.json
+          cache: true
+          cache_dependency_path: pnpm-lock.yaml
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build the site and Worker
+        run: pnpm run build
+
+      - name: Check the deployment without credentials
+        run: pnpm exec cf deploy --prebuilt --dry-run
+
+      - name: Store the checked deployment
+        if: inputs.store
+        uses: actions/upload-artifact@v7
+        with:
+          name: worker-main
+          path: .cloudflare/output
+          include-hidden-files: true
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
