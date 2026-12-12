@@ -14,8 +14,7 @@ on:
       commit:
         value: ${{ jobs.build-site.outputs.commit }}
 
-permissions:
-  contents: read
+permissions: {}
 
 env:
   CF_SEND_TELEMETRY: "false"
@@ -24,6 +23,8 @@ jobs:
   build-site:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: read
     outputs:
       commit: ${{ steps.source.outputs.commit }}
     steps:

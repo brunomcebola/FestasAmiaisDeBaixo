@@ -170,12 +170,7 @@ const releaseConfig = {
                         }
                     }),
                 "verifyConditions": (pluginConfig, context) =>
-                    githubPlugin().verifyConditions(pluginConfig, context),
-                "success": (pluginConfig, context) =>
-                    githubPlugin().success(pluginConfig, context),
-                "fail": (pluginConfig, context) =>
-                    githubPlugin().fail(pluginConfig, context)
-
+                    githubPlugin().verifyConditions(pluginConfig, context)
             }
         ],
     ]

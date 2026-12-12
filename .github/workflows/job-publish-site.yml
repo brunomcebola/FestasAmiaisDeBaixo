@@ -13,8 +13,7 @@ on:
       CLOUDFLARE_ACCOUNT_ID:
         required: false
 
-permissions:
-  contents: read
+permissions: {}
 
 env:
   CF_SEND_TELEMETRY: "false"
@@ -24,6 +23,8 @@ jobs:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
     environment: cloudflare-main
     steps:
       - name: Check publishing setup

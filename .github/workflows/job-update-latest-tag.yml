@@ -8,8 +8,7 @@ on:
         type: string
         required: true
 
-permissions:
-  contents: write
+permissions: {}
 
 jobs:
   update-latest-tag:

@@ -7,20 +7,15 @@ on:
         description: Tag of the new release, or empty when nothing was released
         value: ${{ jobs.publish-release.outputs.tag }}
 
-permissions:
-  contents: write
-  issues: write
-  pull-requests: write
+permissions: {}
 
 jobs:
   publish-release:
     runs-on: ubuntu-latest
-    outputs:
-      tag: ${{ steps.tag.outputs.tag }}
     permissions:
       contents: write # push the changelog commits and tags, and create the GitHub releases
-      issues: write # comment on released issues and report release failures
-      pull-requests: write # comment on released pull requests
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
     steps:
       - uses: actions/checkout@v7
         with:

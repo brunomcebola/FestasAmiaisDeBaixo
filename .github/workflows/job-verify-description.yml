@@ -3,12 +3,12 @@ name: Verify description
 on:
   workflow_call:
 
-permissions:
-  contents: read
+permissions: {}
 
 jobs:
   verify-description:
     runs-on: ubuntu-latest
+    permissions: {}
     container: node:26.13.0-alpine
     steps:
       - name: Check the description is a list

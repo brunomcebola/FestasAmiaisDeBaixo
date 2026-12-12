@@ -3,12 +3,13 @@ name: Verify title
 on:
   workflow_call:
 
-permissions:
-  contents: read
+permissions: {}
 
 jobs:
   verify-title:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     container: node:26.13.0-alpine
     steps:
       - name: Install Git for sparse checkout
