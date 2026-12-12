@@ -16,13 +16,14 @@ These records describe the project's intent, behavior, architecture, technology 
 | [20100](20100-search-discovery-and-localized-urls.md)      | Search Discovery and Localized URLs      | Shared     | Accepted   | 10100, 20000, 20002        |
 | [20101](20101-portuguese-only-public-pages.md)             | Portuguese-only Public Pages             | Shared     | Accepted   | 20000, 20002, 20100        |
 | [30000](30000-main-maintenance-admin-folders.md)           | Main, Maintenance, and Admin Folders     | Repository | Superseded | 20000, 20001               |
-| [30001](30001-independent-site-projects-with-pnpm.md)      | Independent Site Projects with pnpm      | Repository | Accepted   | 20002, 30201               |
+| [30001](30001-independent-site-projects-with-pnpm.md)      | Independent Site Projects with pnpm      | Repository | Accepted   | 20002, 30202               |
 | [30002](30002-per-site-releases-on-github.md)              | Per-site Releases on GitHub              | Repository | Proposed   | 30001, 30201               |
 | [30003](30003-cloudflare-pages-publishing.md)              | Cloudflare Pages Publishing              | Repository | Superseded | 20001, 30001               |
 | [30004](30004-cloudflare-workers-publishing.md)            | Cloudflare Workers Publishing            | Repository | Proposed   | 20002, 30001, 30002        |
 | [30100](30100-live-instagram-feed.md)                      | Instagram Feed Integration               | Repository | Accepted   | 20000, 20002               |
 | [30200](30200-admin-controlled-maintenance.md)             | Admin-controlled Maintenance             | Repository | Superseded | 20001, 30001               |
-| [30201](30201-code-controlled-maintenance.md)              | Code-controlled Maintenance              | Repository | Accepted   | 10100, 20002, 20100, 20101 |
+| [30201](30201-code-controlled-maintenance.md)              | Code-controlled Maintenance              | Repository | Superseded | 10100, 20002, 20100, 20101 |
+| [30202](30202-no-maintenance-mode.md)                      | No Maintenance Mode                      | Repository | Accepted   | 10100, 20002, 20100, 20101 |
 
 ---
 

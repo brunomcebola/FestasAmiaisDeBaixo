@@ -1,12 +1,11 @@
 .vscode/
 .worktrees/
 .secrets/
+.cloudflare/
+.next/
+node_modules/
+out/
+
 .env
 *.tar.gz
-
-node_modules/
-.next/
 *.tsbuildinfo
-out/
-.cloudflare/
-.dev.vars

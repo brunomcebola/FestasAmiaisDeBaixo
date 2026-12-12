@@ -2,7 +2,7 @@
 
 - **Scope:** Repository
 - **Builds on:** [10100](10100-verified-public-information-and-media.md), [20002](20002-cloudflare-workers-static-assets-hosting.md), [20100](20100-search-discovery-and-localized-urls.md), [20101](20101-portuguese-only-public-pages.md)
-- **Superseded by:** none
+- **Superseded by:** [30202](30202-no-maintenance-mode.md)
 
 ## Context
 
@@ -87,13 +87,14 @@ The organizer also approved making the root-routing correction in the existing c
 
 ## Revision History
 
-| Version | Updated on | Updated by                  | Change                                                                                                          | Status   |
-| ------- | ---------- | --------------------------- | --------------------------------------------------------------------------------------------------------------- | -------- |
-| 1       | 2026-12-10 | Bruno Cebola (with Copilot) | Record the simplified maintenance request and the confirmed Workers migration                                   | Proposed |
-| 2       | 2026-12-10 | Bruno Cebola (with Copilot) | Show the maintenance page at each page's own address with static rewrites                                       | Proposed |
-| 3       | 2026-12-10 | Bruno Cebola (with Copilot) | Redirect `/manutencao/` home while disabled; keep images in the build                                           | Proposed |
-| 4       | 2026-12-10 | Bruno Cebola (with Copilot) | Approve committed media; update the shared records                                                              | Proposed |
-| 5       | 2026-12-10 | Bruno Cebola (with Copilot) | Publish first with maintenance enabled                                                                          | Proposed |
-| 6       | 2026-12-10 | Bruno Cebola (with Copilot) | Restructure into the standard record shape; accept all decisions; supersede ADRs 30000 and 30200                | Accepted |
-| 7       | 2026-12-10 | Bruno Cebola (with Copilot) | Move the single site's project to the repository root and retain its application code in `src/`                 | Accepted |
-| 8       | 2026-12-10 | Bruno Cebola (with Copilot) | Redirect other page addresses to maintenance at `/`; preserve assets and approve the scoped in-place correction | Accepted |
+| Version | Updated on | Updated by                  | Change                                                                                                          | Status     |
+| ------- | ---------- | --------------------------- | --------------------------------------------------------------------------------------------------------------- | ---------- |
+| 1       | 2026-12-10 | Bruno Cebola (with Copilot) | Record the simplified maintenance request and the confirmed Workers migration                                   | Proposed   |
+| 2       | 2026-12-10 | Bruno Cebola (with Copilot) | Show the maintenance page at each page's own address with static rewrites                                       | Proposed   |
+| 3       | 2026-12-10 | Bruno Cebola (with Copilot) | Redirect `/manutencao/` home while disabled; keep images in the build                                           | Proposed   |
+| 4       | 2026-12-10 | Bruno Cebola (with Copilot) | Approve committed media; update the shared records                                                              | Proposed   |
+| 5       | 2026-12-10 | Bruno Cebola (with Copilot) | Publish first with maintenance enabled                                                                          | Proposed   |
+| 6       | 2026-12-10 | Bruno Cebola (with Copilot) | Restructure into the standard record shape; accept all decisions; supersede ADRs 30000 and 30200                | Accepted   |
+| 7       | 2026-12-10 | Bruno Cebola (with Copilot) | Move the single site's project to the repository root and retain its application code in `src/`                 | Accepted   |
+| 8       | 2026-12-10 | Bruno Cebola (with Copilot) | Redirect other page addresses to maintenance at `/`; preserve assets and approve the scoped in-place correction | Accepted   |
+| 9       | 2026-12-11 | Bruno Cebola (with Copilot) | Superseded by ADR 30202, which removes maintenance mode                                                         | Superseded |

@@ -8,6 +8,7 @@
 | ------- | ---------- | --------------------------- | ---------------------------------------------------------------------------------------- | -------- |
 | 1       | 2026-12-09 | Bruno Cebola (with Copilot) | Initial version.                                                                         | Accepted |
 | 2       | 2026-12-10 | Bruno Cebola (with Copilot) | Replaced the separate maintenance site with a maintenance page in the one public website | Accepted |
+| 3       | 2026-12-11 | Bruno Cebola (with Copilot) | Removed the maintenance page from the public website                                     | Accepted |
 
 ## Purpose
 
@@ -19,9 +20,8 @@ The public experience is in Portuguese from Portugal (`pt-PT`). Event details ar
 
 - Introduce the celebration and provide current-edition information, including dates, location, programme, artists, tickets, and practical details when confirmed.
 - Share the history of the celebration and its relationship with Amiais de Baixo.
-- Provide a maintenance page that can replace the other pages while the site is unavailable.
 - Link visitors to the celebration's official social accounts and, when authorized and available, show recent Instagram posts.
 
 ### Deployment and Interfaces
 
-The project provides one public website for visitors. It includes a maintenance page that can replace the other pages while the site is unavailable; switching to or from it is a change to the published version. The website links to official social accounts; the optional Instagram feed retrieves posts from the organizer-authorized account. No visitor accounts or transactional services are part of the current website purpose.
+The project provides one public website for visitors. The website links to official social accounts; the optional Instagram feed retrieves posts from the organizer-authorized account. No visitor accounts or transactional services are part of the current website purpose.
