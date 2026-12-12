@@ -12,14 +12,15 @@
     "preview": "vite preview",
     "deploy": "cf deploy --prebuilt",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p worker/tsconfig.json",
     "test": "vitest run",
     "test:watch": "vitest",
-    "format": "prettier --write src next.config.mjs tsconfig.json eslint.config.mjs eslint.config.test.mjs vitest.config.ts vitest.setup.ts vite.config.ts cloudflare.config.ts pnpm-workspace.yaml package.json",
-    "format:check": "prettier --check src next.config.mjs tsconfig.json eslint.config.mjs eslint.config.test.mjs vitest.config.ts vitest.setup.ts vite.config.ts cloudflare.config.ts pnpm-workspace.yaml package.json"
+    "format": "prettier --write src worker next.config.mjs tsconfig.json eslint.config.mjs eslint.config.test.mjs vitest.config.ts vitest.setup.ts vite.config.ts cloudflare.config.ts pnpm-workspace.yaml package.json",
+    "format:check": "prettier --check src worker next.config.mjs tsconfig.json eslint.config.mjs eslint.config.test.mjs vitest.config.ts vitest.setup.ts vite.config.ts cloudflare.config.ts pnpm-workspace.yaml package.json"
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "2.0.1",
+    "@cloudflare/workers-types": "5.20261207.1",
     "@testing-library/jest-dom": "7.0.1",
     "@testing-library/react": "16.3.3",
     "@testing-library/user-event": "14.6.10",

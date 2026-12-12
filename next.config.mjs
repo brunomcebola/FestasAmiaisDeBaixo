@@ -4,6 +4,11 @@ const nextConfig = {
   trailingSlash: true,
   images: {
     unoptimized: true,
+    remotePatterns: [
+      { protocol: "https", hostname: "*.cdninstagram.com" },
+      { protocol: "https", hostname: "*.fbcdn.net" },
+      { protocol: "https", hostname: "*.fbsbx.com" },
+    ],
   },
   allowedDevOrigins: ["localhost", "festasamiaisdebaixo.vm"],
 };
