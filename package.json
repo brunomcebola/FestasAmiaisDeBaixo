@@ -1,0 +1,47 @@
+{
+  "name": "festas-amiais-de-baixo",
+  "private": true,
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/brunomcebola/FestasAmiaisDeBaixo.git"
+  },
+  "scripts": {
+    "dev": "next dev --port 80",
+    "build": "next build && vite build",
+    "preview": "vite preview",
+    "deploy": "cf deploy --prebuilt",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "format": "prettier --write src next.config.mjs tsconfig.json eslint.config.mjs vitest.config.ts vitest.setup.ts vite.config.ts cloudflare.config.ts pnpm-workspace.yaml package.json",
+    "format:check": "prettier --check src next.config.mjs tsconfig.json eslint.config.mjs vitest.config.ts vitest.setup.ts vite.config.ts cloudflare.config.ts pnpm-workspace.yaml package.json"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "2.0.1",
+    "@testing-library/jest-dom": "7.0.1",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.10",
+    "@types/node": "26.6.6",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "cf": "1.0.0",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.4.6",
+    "eslint-config-prettier": "10.1.8",
+    "jsdom": "31.0.1",
+    "prettier": "3.10.1",
+    "typescript": "6.0.3",
+    "vite": "8.4.2",
+    "vitest": "5.1.0"
+  },
+  "dependencies": {
+    "fireworks-js": "2.10.8",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "packageManager": "pnpm@12.26.0"
+}

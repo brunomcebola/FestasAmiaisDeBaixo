@@ -2,15 +2,15 @@
 
 This repository contains the website implementation for the Festas de Amiais de Baixo in Portugal, along with project guidance, design references, and accepted architecture decisions.
 
-The public pages are statically generated with Next.js and TypeScript and served as Cloudflare Workers Static Assets. The Home and History pages are currently available in Portuguese (`pt-PT`), and a maintenance page can replace them while the site is unavailable. The optional Instagram feed is served by a small Cloudflare Worker route and requires organizer-approved account access before it can serve live posts.
+The public pages are statically generated with Next.js and TypeScript and served as Cloudflare Workers Static Assets. The site currently has one Portuguese (`pt-PT`) page, the Home page at `/`. The optional Instagram feed is served by a small Cloudflare Worker route and requires organizer-approved account access before it can serve live posts.
 
 ## Repository layout
 
-The repository contains one statically generated Next.js site, with its application code in [src/](src/), on the `main` Git branch, as recorded in [ADR 30201](docs/decisions/30201-code-controlled-maintenance.md). The site is the repository's pnpm project, with its dependencies, Node.js version, configuration, quality checks, and deployment at the repository root, as recorded in [ADR 30001](docs/decisions/30001-independent-site-projects-with-pnpm.md).
+The repository contains one statically generated Next.js site, with its application code in [src/](src/), on the `main` Git branch, as recorded in [ADR 30202](docs/decisions/30202-no-maintenance-mode.md). The site is the repository's pnpm project, with its dependencies, Node.js version, configuration, quality checks, and deployment at the repository root, as recorded in [ADR 30001](docs/decisions/30001-independent-site-projects-with-pnpm.md).
 
-- `src/app/(site)/`: the Home and History pages.
-- `src/app/(maintenance)/manutencao/`: the maintenance page, with its own root layout. It shows the logo, the name, dedication, and dates of the current edition, and links to the official accounts. It uses the current edition's approved visual identity. Its copy is in `src/content/announcement.ts` and its styles in `src/app/maintenance.css`. A decorative `fireworks-js` animation loops behind the content, alternating longer calm stretches with brief lively flurries. Three points along the bottom edge share that rhythm but fire independently timed random volleys, with the centre bursts above the logo. A button at the bottom left plays, pauses and replays the track `public/marcha_de_amiais.wav`, which the browser loads only on click. While the music plays, the automated fireworks disappear at once and the show follows the song instead. `scripts/music-cues.mjs` cuts the track into calm, verse and chorus parts by how intense it sounds, and treats everything after the last calm part as the finale. Each part has its own density (from one rocket every second beat to several per beat, up to 15 at once), colours and burst size. Rockets build up ahead of a louder part, a silent beat and a big salvo open the big returns, quieter parts fade out, and the finale climbs to a closing salvo on the last beat. Pausing or finishing the track brings the automated show back unchanged. The cues come from `src/content/march-cues.json`; regenerate it after changing the track with `node scripts/music-cues.mjs && pnpm exec prettier --write src/content/march-cues.json`, which also prints the parts it found. The constants at the top of the script tune the plan. The fireworks have no pause control, and reduced motion hides them while the music still plays.
-- [src/content/maintenance.ts](src/content/maintenance.ts): the maintenance toggle; see [Maintenance mode](#maintenance-mode).
+- `src/app/`: the Home page at `/`, with the site's root layout. It shows the logo, the name, dedication, and dates of the current edition, and links to the official accounts. It uses the current edition's approved visual identity. Its copy is in `src/content/announcement.ts` and its styles in `src/app/site.css`. A silent `fireworks-js` background show runs with calm and lively cadences, with fine trails and fuller blooms that fade into gently falling embers. Its warm colors are joined by teal, purple, and green. Clicking empty background adds an immediate burst at that position, but clicking the logo, text, or links does not. Reduced motion disables all fireworks.
+- [src/app/not-found.tsx](src/app/not-found.tsx): sends any address without a page or file to `/`. It is exported as `404.html`, which Cloudflare serves with HTTP 404 and an immediate HTML refresh to `/`, so it works without JavaScript and in `pnpm run dev`.
+- [tmp/old-site/](tmp/old-site/): the earlier Home and History pages in the outdated warm-colour design, and the removed maintenance toggle, kept for reference only. They mirror their former paths under `src/`, are not built, tested, type-checked, or linted, and are not part of the site.
 - [worker/index.ts](worker/index.ts): the Worker entry. It serves `GET /api/instagram` and passes every other request to the static assets.
 - [cloudflare.config.ts](cloudflare.config.ts): the Worker configuration, including its name, `festas-amiais-de-baixo`, and the rule that only `/api/*` requests run Worker code.
 - [public/](public/): images and other public files.
@@ -20,40 +20,16 @@ Install [pnpm](https://pnpm.io/installation), then run the site's commands from 
 | Task              | Command, run in the repository root                                                                                              |
 | ----------------- | -------------------------------------------------------------------------------------------------------------------------------- |
 | Install           | `pnpm install`                                                                                                                   |
-| Local development | `pnpm run dev`: the Next.js development server on port 3000. It does not run the Worker or apply `_redirects`.                   |
+| Local development | `pnpm run dev`: the Next.js development server on port 3000. It does not run the Worker.                                         |
 | Build             | `pnpm run build`: `next build` writes the static site to `out/`, then `vite build` writes the Worker to `.cloudflare/output/v1/` |
-| Preview           | `pnpm run preview`: runs the built Worker locally in workerd, with the `_redirects` rules applied                                |
+| Preview           | `pnpm run preview`: runs the built Worker locally in workerd                                                                     |
 | Deploy            | `pnpm run deploy`: `cf deploy --prebuilt`. Publishing normally runs in GitHub Actions; see [Cloudflare setup](#cloudflare-setup) |
 
 The `lint`, `typecheck` (which also checks `worker/`), `test`, `test:watch`, `format`, and `format:check` scripts are in [package.json](package.json). The README, [glossary](GLOSSARY.md), [agent guidance](AGENTS.md), and documentation in [docs/](docs/) are format-checked from the repository root with `pnpm dlx prettier@3.10.1 --check README.md GLOSSARY.md AGENTS.md docs`. Building or previewing the site does not deploy it.
 
-The Instagram feed section is enabled at build time with `NEXT_PUBLIC_INSTAGRAM_FEED_ENABLED` and `NEXT_PUBLIC_INSTAGRAM_PROFILE_URL`; see [.env.template](.env.template). The Worker's Instagram secrets are not available locally, so in `pnpm run preview` `/api/instagram` answers HTTP 503 with `{"error":"feed_not_configured"}`.
+The Home page does not show an Instagram feed section yet. The earlier section in [tmp/old-site/](tmp/old-site/) was enabled at build time with `NEXT_PUBLIC_INSTAGRAM_FEED_ENABLED` and `NEXT_PUBLIC_INSTAGRAM_PROFILE_URL` (see [.env.template](.env.template)); these variables have no effect on the current site. The Worker's Instagram secrets are not available locally, so in `pnpm run preview` `/api/instagram` answers HTTP 503 with `{"error":"feed_not_configured"}`.
 
 Only requests matching `/api/*` run Worker code. Pages and media are static asset requests, which are free and unlimited. On the Workers Free plan, Worker requests are limited to 100,000 per day for the account; past that, `/api/*` requests get HTTP 429 while the pages keep working. On the Free plan, a static asset file can be at most 25 MiB and one version can hold at most 20,000 files. Static assets do not answer HTTP range requests, which Safari needs for video. These choices are recorded in [ADR 20002](docs/decisions/20002-cloudflare-workers-static-assets-hosting.md).
-
-## Maintenance mode
-
-The maintenance page at `/manutencao/` can replace the Home and History pages. It is switched in code, as recorded in [ADR 30201](docs/decisions/30201-code-controlled-maintenance.md):
-
-1. In a branch, set `MAINTENANCE_ENABLED` in [src/content/maintenance.ts](src/content/maintenance.ts) to `true` to enable maintenance, or `false` to disable it.
-2. Open a pull request into `main` with a title that leads to a release, such as `[fix] Enable the maintenance page` or `[fix] Disable the maintenance page`. Titles of type `[chore]`, `[ci]`, `[test]`, or `[style]`, or with the `*` release modifier, do not release: the change would reach `main` without being published. See [GitHub automation](#github-automation).
-3. Merge it. The release workflow creates a `main-vX.Y.Z` release and publishes it. The switch takes effect when the publishing job succeeds.
-
-|                    | Maintenance enabled                                   | Maintenance disabled                   |
-| ------------------ | ----------------------------------------------------- | -------------------------------------- |
-| `/`                | The maintenance page (HTTP 200)                       | The Home page                          |
-| `/historia/`       | A temporary redirect (HTTP 302) to `/`                | The History page                       |
-| `/manutencao/`     | A temporary redirect (HTTP 302) to `/`                | A temporary redirect (HTTP 302) to `/` |
-| Unknown page paths | A temporary redirect (HTTP 302) to `/`                | HTTP 404                               |
-| Sitemap            | `/` only; the maintenance page's canonical URL is `/` | `/` and `/historia/`                   |
-
-The build generates these rules as a static `_redirects` file, from the route handler `src/app/%5Fredirects/route.ts`. Cloudflare's static asset routing applies them, so maintenance costs no Worker requests. `_redirects` cannot return HTTP 503, so the maintenance page is served with HTTP 200.
-
-While maintenance is enabled, `/` internally serves `/manutencao/`, and a final catch-all redirects other page URLs to `/`. Earlier pass-through rules preserve the existing public files and asset folders, Next.js scripts, styles and fonts, `robots.txt`, `sitemap.xml`, and `/api/*`. When adding a new top-level public file or asset folder, add it to `PASSTHROUGH_PATHS` in [src/content/maintenance.ts](src/content/maintenance.ts) so the catch-all does not redirect it.
-
-`pnpm run dev` does not apply `_redirects`. To check the behavior locally, run `pnpm run build && pnpm run preview` from the repository root.
-
-The first published version has maintenance enabled.
 
 ## Documentation
 
@@ -75,17 +51,30 @@ Before product, UX, content, design, or frontend work, read the [product design 
 
 Event details appearing in drafts or Source material, including posters, are not Confirmed until the organizer verifies them. Show `A confirmar` for missing information rather than inferring facts, as the [documentation guide](docs/README.md#source-of-truth-boundaries) describes.
 
-The organizer has approved every media file committed to the repository for publication: the photographs, the posters, the image extracted from the supplied design, the 2027 Festas poster in [docs/design/](docs/design/) and the portraits and logos on it, and the logo. From now on, committing a media file to the repository records its approval under [ADR 10100](docs/decisions/10100-verified-public-information-and-media.md), so commit only media the organizer has approved. Approval to publish an image does not confirm what it shows: dates and artists printed on any poster, including the current edition's, do not establish the confirmed programme. Keep images in the site build; videos need a separate hosting decision first ([ADR 30201](docs/decisions/30201-code-controlled-maintenance.md)). Add future ribbon photographs through the curated media content with Portuguese descriptions; simply adding a file does not show it in the page.
+The organizer has approved every media file committed to the repository for publication: the photographs, the posters, the image extracted from the supplied design, the 2027 Festas poster in [docs/design/](docs/design/) and the portraits and logos on it, and the logo. From now on, committing a media file to the repository records its approval under [ADR 10100](docs/decisions/10100-verified-public-information-and-media.md), so commit only media the organizer has approved. Approval to publish an image does not confirm what it shows: dates and artists printed on any poster, including the current edition's, do not establish the confirmed programme. Keep images in the site build; videos need a separate hosting decision first ([ADR 30202](docs/decisions/30202-no-maintenance-mode.md)). Simply adding a file to `public/` does not show it in the page.
 
 ## GitHub automation
 
 Commit and pull request titles use the `[type] Subject` format, for example `[feat] Add the programme page`. The types, the optional release and changelog modifiers after the type (such as `[fix!]`), and which of them lead to a release are defined in [.releaserc.mjs](.releaserc.mjs).
 
-- The [release workflow](.github/workflows/release.yml) runs after a push to `main` that changes site code, public assets, Worker code, or project configuration, and can also be started by hand from the Actions tab. It releases the site with [semantic-release](https://semantic-release.gitbook.io/) and the settings in [.releaserc.mjs](.releaserc.mjs). A release requires a site-project change and a commit type that leads to a release. Each release adds an entry to `CHANGELOG.md`, commits it as `[chore] Release main-v1.2.0`, tags that commit `main-v1.2.0`, and publishes a GitHub release with the same name. The workflow then publishes that tag to Cloudflare. The release tools are installed with pinned versions. These choices are recorded in [ADR 30002](docs/decisions/30002-per-site-releases-on-github.md).
-- The [pull request title workflow](.github/workflows/pull-request-title.yml) fails a pull request into `main` whose title does not follow the commit format. With the repository's current squash-merge setting, a squash-merged pull request with a single commit keeps that commit's title instead of the checked title; choose **Default to pull request title** in the repository settings to always use the pull request title.
-- The workflow pushes with the built-in `GITHUB_TOKEN`; if `main` is later protected by rules that block direct pushes, the release workflow must be allowed to bypass them.
-- The [checks workflow](.github/workflows/checks.yml) runs on pull requests into `main`: the release-output tests and the site workflow. Pull requests never publish or receive Cloudflare credentials.
-- The [site workflow](.github/workflows/site.yml) installs the site with its pinned pnpm version, frozen lockfile, and `.nvmrc`, then checks formatting, lints, type-checks, tests, builds, tests the built Worker bundle with `node --test .github/tests/worker.test.mjs`, and runs `cf deploy --prebuilt --dry-run`, which checks the deployment without credentials. It uploads `.cloudflare/output` as an artifact. For a new release, it checks out that exact tag, and a separate `publish` job in the protected `cloudflare-main` environment checks that publishing is enabled and the secrets are set, then deploys the checked artifact with the pinned `cf deploy --prebuilt --force` and `CF_SEND_TELEMETRY=false`. A failed check blocks publishing.
+The main jobs live in reusable workflow files, `.github/workflows/job-*.yml` (GitHub only loads workflows stored directly in `.github/workflows/`). Two workflows call them; jobs without a `needs` dependency run in parallel.
+
+Every workflow starts with `permissions: {}`. Each job explicitly grants only the GitHub token permissions it needs, and caller jobs grant the same permissions as their reusable jobs. Only publishing a release and updating `latest` need `contents: write`; release feedback stays in Actions, without issue or pull request comments, labels, or failure issues.
+
+Both caller workflows group concurrent runs by `${{ github.workflow }}-${{ github.ref }}`. MR checks cancel outdated runs for the same pull request or manually selected branch. Release runs never cancel an active release: one run executes at a time, with one pending run retained and replaced by newer arrivals.
+
+- The [MR sanity checks workflow](.github/workflows/mr-sanity-checks.yml) runs on pull requests into `main` and runs title and security checks in parallel. It can also be started by hand to build and test the selected branch; manual runs skip the pull-request-only title, description, and change-detection jobs. Pull requests never publish or receive Cloudflare credentials.
+  - [verify-title](.github/workflows/job-verify-title.yml) and [verify-description](.github/workflows/job-verify-description.yml) fail a pull request whose title does not follow the commit format or whose description contains anything other than non-empty list items starting with `- `. An empty description is allowed. With the repository's current squash-merge setting, a squash-merged pull request with a single commit keeps that commit's title instead of the checked title; choose **Default to pull request title** in the repository settings to always use the pull request title.
+  - [detect-secrets](.github/workflows/job-detect-secrets.yml) scans the Git history with gitleaks, and [detect-vulnerabilities](.github/workflows/job-detect-vulnerabilities.yml) scans dependencies with OSV-Scanner.
+  - [site-changes](.github/workflows/job-site-changes.yml) checks the full pull-request diff for site code, public assets, Worker code, dependencies, and site configuration. Build and test run in parallel after this job only when it succeeds and those files change; CI-only and documentation-only pull requests skip them. If site checks are required by branch protection, also require `site-changes` so a failed detector cannot bypass validation.
+  - [test-site](.github/workflows/job-test-site.yml) installs the site with its pinned pnpm version, frozen lockfile, and `.nvmrc`, then checks formatting, lints, type-checks, and tests.
+  - [build-site](.github/workflows/job-build-site.yml) installs the site the same way, builds it, and runs `cf deploy --prebuilt --dry-run`, which checks the deployment without credentials.
+- The [release workflow](.github/workflows/release.yml) runs after a push to `main`, and can also be started by hand from the Actions tab.
+  - [publish-release](.github/workflows/job-publish-release.yml) releases the site with [semantic-release](https://semantic-release.gitbook.io/) and the settings in [.releaserc.mjs](.releaserc.mjs), using pinned tool versions. A release requires a commit type that leads to a release. Each release adds an entry to `CHANGELOG.md`, commits it as `[chore] Release v1.2.0`, tags that commit `v1.2.0`, and publishes a GitHub release. The job outputs the new tag, or nothing when no release was made. These choices are recorded in [ADR 30002](docs/decisions/30002-per-site-releases-on-github.md).
+  - [site-changes](.github/workflows/job-site-changes.yml) runs in parallel with publish-release. On pushes, it checks the full range of pushed commits for site files; documentation-only and CI-only pushes skip the site build and publication. Manual runs always allow site checks so an unreleased change can still be published. Both build-site and publish-site require the detector to succeed and report `changed: true`. Release creation and `latest` updates are not gated by site changes.
+  - After a release, [update-latest-tag](.github/workflows/job-update-latest-tag.yml) and [build-site](.github/workflows/job-build-site.yml) can run in parallel when site changes allow the build. update-latest-tag force-moves the `latest` Git tag to the new release. build-site checks out the exact release tag, builds and checks it, and uploads `.cloudflare/output` as the `worker-main` artifact.
+  - [publish-site](.github/workflows/job-publish-site.yml) runs after build-site in the protected `cloudflare-main` environment. It checks that publishing is enabled and the secrets are set, then deploys the checked artifact with the pinned `cf deploy --prebuilt --force` and `CF_SEND_TELEMETRY=false`. A failed or skipped build blocks publishing.
+- The release jobs push with the built-in `GITHUB_TOKEN`; if `main` or tags are later protected by rules that block direct pushes, the release workflow must be allowed to bypass them.
 - Publishing is connected directly to the release job's output, not to a `release: published` event: releases created with `GITHUB_TOKEN` do not trigger ordinary follow-up workflows. No personal GitHub token is needed. These publishing choices are recorded in [ADR 30004](docs/decisions/30004-cloudflare-workers-publishing.md).
 
 ## Cloudflare setup
@@ -113,7 +102,7 @@ Copy the token into GitHub's secret form in the next step. Find the **Account ID
 In this repository, open **Settings > Environments** and create `cloudflare-main`:
 
 1. Under **Deployment branches and tags**, select only the branch `main`. The workflow runs on `main`; checking out a release tag does not change that environment rule.
-2. Optionally add a **required reviewer** if every publication, including each maintenance switch, should wait for a person's approval.
+2. Optionally add a **required reviewer** if every publication should wait for a person's approval.
 3. Add the following **environment secrets**, not public variables:
 
    | Secret                  | Value                                |
@@ -127,11 +116,11 @@ Missing settings or a disabled publishing flag fail the publishing job with an e
 
 ### 4. Enable and verify the first publication
 
-Set `CLOUDFLARE_PUBLISH_ENABLED=true`. Merge a release-worthy change into `main`, or run **Actions > Release > Run workflow** on `main` if unreleased changes already exist. Starting Release by hand does not force a new version when nothing qualifies. The first published version has maintenance enabled.
+Set `CLOUDFLARE_PUBLISH_ENABLED=true`. Merge a release-worthy change into `main`, or run **Actions > Release > Run workflow** on `main` if unreleased changes already exist. Starting Release by hand does not force a new version when nothing qualifies.
 
 The run should show a new `main-v` tag, successful site checks, an artifact upload, and the `publish` job. Approve it if a reviewer is configured. After the first deploy, the site is also available at `https://festas-amiais-de-baixo.<subdomain>.workers.dev`, where `<subdomain>` is the account's `workers.dev` subdomain. Check the release there before attaching the custom domain:
 
-- With maintenance enabled, `/` shows the maintenance page. `/historia/`, `/manutencao/`, and unknown page paths such as `/ttt/` redirect to `/`. Images, scripts, styles, and fonts still load.
+- `/` shows the Home page, and unknown page paths such as `/ttt/` and `/historia/` send the browser to `/`. Images, scripts, styles, and fonts load.
 - `/api/instagram` returns JSON (live posts when configured, or the documented 503), not an HTML page.
 
 The publishing job uses `--force` because `cf deploy` otherwise stops with "Aborting the upload operation because of conflicts" when the Worker was last changed from the dashboard or through the API. The repository is the source of truth: Worker settings edited in the dashboard are overwritten by the next publish, so change them in [cloudflare.config.ts](cloudflare.config.ts) instead. `--force` keeps the Worker's secrets and its custom domain.
@@ -158,4 +147,4 @@ Each command prompts for the value, or reads it from standard input. Never pass 
 
 ### 7. Roll back
 
-To undo a published change, merge a pull request that reverts it, or that flips the maintenance toggle, with a release-worthy title; a `[revert]` title releases a patch. If a fix cannot wait for a new release, re-running the build and publishing jobs of an earlier Release run redeploys that run's older tag, within GitHub's 30-day limit. The next release publishes `main` again.
+To undo a published change, merge a pull request that reverts it with a release-worthy title; a `[revert]` title releases a patch. If a fix cannot wait for a new release, re-running the build and publishing jobs of an earlier Release run redeploys that run's older tag, within GitHub's 30-day limit. The next release publishes `main` again.

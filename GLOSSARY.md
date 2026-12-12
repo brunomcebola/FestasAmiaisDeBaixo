@@ -95,16 +95,8 @@ _Avoid_: Poster gallery
 ### Website and channels
 
 **Main site**:
-The public website of the Festas, made up of the Home, History, and maintenance pages.
-_Avoid_: Live site, full website
-
-**Maintenance page**:
-The page at `/manutencao/` that announces the current edition and replaces the main site's other pages while maintenance mode is enabled.
-_Avoid_: Maintenance site, coming-soon page, temporary page, holding page
-
-**Maintenance mode**:
-The state in which the maintenance page replaces the main site's other pages; it is switched on or off by publishing a new version.
-_Avoid_: Downtime, offline mode
+The public website of the Festas, currently made up of the Home page at `/`. It has no maintenance page or maintenance mode.
+_Avoid_: Live site, full website, maintenance site, coming-soon page
 
 **Official account**:
 A social media account run for the Festas and recognized by the organizer.
