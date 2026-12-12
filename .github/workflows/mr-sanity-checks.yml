@@ -1,0 +1,28 @@
+name: MR sanity checks
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  verify-title:
+    uses: ./.github/workflows/job-verify-title.yml
+
+  verify-description:
+    uses: ./.github/workflows/job-verify-description.yml
+
+  detect-secrets:
+    uses: ./.github/workflows/job-detect-secrets.yml
+
+  detect-vulnerabilities:
+    uses: ./.github/workflows/job-detect-vulnerabilities.yml
+
+  build-site:
+    uses: ./.github/workflows/job-build-site.yml
+
+  test-site:
+    uses: ./.github/workflows/job-test-site.yml
