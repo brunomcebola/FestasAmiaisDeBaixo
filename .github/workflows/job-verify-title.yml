@@ -1,18 +1,22 @@
-name: Pull request title
+name: Verify title
 
 on:
-  pull_request:
-    branches: [main]
-    types: [opened, edited, synchronize, reopened]
+  workflow_call:
 
-permissions:
-  contents: read
+permissions: {}
 
 jobs:
-  title:
+  verify-title:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    container: node:26.13.0-alpine
     steps:
-      - uses: actions/checkout@v7
+      - name: Install Git for sparse checkout
+        run: apk add --no-cache git
+
+      - name: Checkout repository with sparse checkout
+        uses: actions/checkout@v7
         with:
           sparse-checkout: .releaserc.mjs
           sparse-checkout-cone-mode: false
@@ -25,7 +29,7 @@ jobs:
           node --input-type=module -e '
             import { headerPattern } from "./.releaserc.mjs";
             if (!new RegExp(headerPattern).test(process.env.TITLE)) {
-              console.error(`::error::The title must look like "[type] Subject" and match ${headerPattern}`);
+              console.error(`::error::The title must follow the required format and match ${headerPattern}`);
               process.exit(1);
             }
           '

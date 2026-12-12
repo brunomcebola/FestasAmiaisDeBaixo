@@ -1,0 +1,56 @@
+name: MR sanity checks
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, synchronize, reopened]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify-title:
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/job-verify-title.yml
+
+  verify-description:
+    if: github.event_name == 'pull_request'
+    permissions: {}
+    uses: ./.github/workflows/job-verify-description.yml
+
+  detect-secrets:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/job-detect-secrets.yml
+
+  detect-vulnerabilities:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/job-detect-vulnerabilities.yml
+
+  site-changes:
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: ./.github/workflows/job-site-changes.yml
+
+  build-site:
+    needs: site-changes
+    if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || (needs.site-changes.result == 'success' && needs.site-changes.outputs.changed == 'true')) }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/job-build-site.yml
+
+  test-site:
+    needs: site-changes
+    if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || (needs.site-changes.result == 'success' && needs.site-changes.outputs.changed == 'true')) }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/job-test-site.yml

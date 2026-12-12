@@ -1,0 +1,27 @@
+name: Update latest tag
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: Release tag that `latest` should point to
+        type: string
+        required: true
+
+permissions: {}
+
+jobs:
+  update-latest-tag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # move and push the latest tag
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+
+      - name: Point latest at the release
+        run: |
+          git tag --force latest HEAD
+          git push --force origin refs/tags/latest

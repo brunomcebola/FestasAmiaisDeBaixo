@@ -1,29 +1,8 @@
-import { execFileSync } from "node:child_process";
-import { appendFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 
 const releaseRequire = createRequire(path.resolve(".automated-release/package.json"));
-const loadPlugin = name => import(releaseRequire.resolve(name));
-
-// Each run releases one site, chosen by the RELEASE_SITE environment variable
-
-const sites = ["main", "maintenance", "admin"];
-const site = process.env.RELEASE_SITE;
-const siteFolder = `src/${site}/`;
-const changelogFile = `${siteFolder}CHANGELOG.md`;
-
-// semantic-release reads every commit since the site's last tag, so keep only the commits that change the site's folder
-const siteCommitsOnly = (name, step) => async (pluginConfig, context) => {
-    const commits = context.commits.filter(({ hash }) =>
-        execFileSync(
-            "git",
-            ["diff-tree", "--root", "--no-commit-id", "--name-only", "-r", hash, "--", siteFolder],
-            { cwd: context.cwd, encoding: "utf8" }
-        ).trim() !== ""
-    );
-    return (await loadPlugin(name))[step](pluginConfig, { ...context, commits });
-};
+const githubPlugin = () => releaseRequire("@semantic-release/github");
 
 // Define rules for commit types, release modifiers, and changelog modifiers
 
@@ -138,12 +117,11 @@ const parserOpts = {
     "revertPattern": null
 };
 
-export default {
+const releaseConfig = {
     "branches": ["main"],
-    "tagFormat": `${site}-v\${version}`,
     "plugins": [
         [
-            { "analyzeCommits": siteCommitsOnly("@semantic-release/commit-analyzer", "analyzeCommits") },
+            "@semantic-release/commit-analyzer",
             {
                 "preset": "conventionalcommits",
                 "parserOpts": parserOpts,
@@ -155,7 +133,7 @@ export default {
             }
         ],
         [
-            { "generateNotes": siteCommitsOnly("@semantic-release/release-notes-generator", "generateNotes") },
+            "@semantic-release/release-notes-generator",
             {
                 "preset": "conventionalcommits",
                 "parserOpts": parserOpts,
@@ -170,37 +148,32 @@ export default {
         [
             "@semantic-release/changelog",
             {
-                "changelogFile": changelogFile,
+                "changelogFile": "CHANGELOG.md",
                 "changelogTitle": "# Changelog\n\nThis file contains a curated list of notable changes for each version of the project."
             }
         ],
         [
             "@semantic-release/git",
             {
-                "assets": [changelogFile],
-                "message": "[chore] Release ${nextRelease.gitTag}"
+                "assets": ["CHANGELOG.md"],
+                "message": "[chore] Release v${nextRelease.version}"
+            }
+        ],       
+        [
+            {
+                "publish": (pluginConfig, context) =>
+                    githubPlugin().publish(pluginConfig, {
+                        ...context,
+                        nextRelease: {
+                            ...context.nextRelease,
+                            notes: formatReleaseNotes(context.nextRelease.notes)
+                        }
+                    }),
+                "verifyConditions": (pluginConfig, context) =>
+                    githubPlugin().verifyConditions(pluginConfig, context)
             }
         ],
-        {
-            "verifyConditions": async (pluginConfig, context) => {
-                if (!sites.includes(site)) {
-                    throw new Error(`Set RELEASE_SITE to one of: ${sites.join(", ")}.`);
-                }
-                return (await loadPlugin("@semantic-release/github")).verifyConditions(pluginConfig, context);
-            },
-            "publish": async (pluginConfig, context) =>
-                (await loadPlugin("@semantic-release/github")).publish(pluginConfig, {
-                    ...context,
-                    nextRelease: {
-                        ...context.nextRelease,
-                        notes: formatReleaseNotes(context.nextRelease.notes)
-                    }
-                }),
-            "success": async (_pluginConfig, { env, nextRelease }) => {
-                if (env.GITHUB_OUTPUT) {
-                    appendFileSync(env.GITHUB_OUTPUT, `tag=${nextRelease.gitTag}\n`);
-                }
-            }
-        }
     ]
 };
+
+export default releaseConfig;

@@ -1,0 +1,57 @@
+name: Site Changes
+
+on:
+  workflow_call:
+    outputs:
+      changed:
+        description: Whether site files changed or a manual run requests site checks
+        value: ${{ jobs.site-changes.outputs.changed }}
+
+permissions: {}
+
+jobs:
+  site-changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      changed: ${{ steps.manual.outputs.changed || steps.filter.outputs.site }}
+    steps:
+      - name: Allow site checks for manual runs
+        if: github.event_name == 'workflow_dispatch'
+        id: manual
+        run: echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout the pushed commit
+        if: github.event_name == 'push'
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: true # the filter may fetch the pre-push commit with this read-only token
+
+      - uses: dorny/paths-filter@v4
+        id: filter
+        if: github.event_name != 'workflow_dispatch'
+        with:
+          # A new branch has no base commit; matching branch refs make the filter list all files.
+          base: ${{ github.event_name == 'push' && (github.event.before == '0000000000000000000000000000000000000000' && github.ref || github.event.before) || '' }}
+          ref: ${{ github.event_name == 'push' && (github.event.before == '0000000000000000000000000000000000000000' && github.ref || github.sha) || '' }}
+          filters: |
+            site:
+              - "public/**"
+              - "src/**"
+              - ".env.template"
+              - ".nvmrc"
+              - "cloudflare.config.ts"
+              - "eslint.config.mjs"
+              - "next-env.d.ts"
+              - "next.config.mjs"
+              - "package.json"
+              - "pnpm-lock.yaml"
+              - "pnpm-workspace.yaml"
+              - "tsconfig.json"
+              - "vite.config.ts"
+              - "vitest.config.ts"
+              - "vitest.setup.ts"
